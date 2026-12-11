@@ -294,7 +294,10 @@ function renderPhotoOverlays(canvas,ctx,view){
   for(const layer of view.overlays){
     const [x,y,w,h]=overlayBox(layer),img=layer.source;
     const ratio=w/h;
-    const sw=Math.min(img.width,img.height*ratio),sh=Math.min(img.height,img.width/ratio);
+    const zoom=Math.max(1,Number(layer.cropZoom)||1);
+    const sw=Math.min(img.width,img.height*ratio)/zoom,sh=Math.min(img.height,img.width/ratio)/zoom;
+    const cropX=Ot(Number.isFinite(layer.cropX)?layer.cropX:.5,0,1),cropY=Ot(Number.isFinite(layer.cropY)?layer.cropY:.5,0,1);
+    const sx=(img.width-sw)*cropX,sy=(img.height-sh)*cropY;
     let source=img;
     if(layer.contrast!==100&&typeof ctx.filter!=='string'){
       let saved=contrastCache.get(img);
@@ -315,7 +318,7 @@ function renderPhotoOverlays(canvas,ctx,view){
     ctx.clip();
     ctx.imageSmoothingQuality='high';
     if(layer.contrast!==100&&typeof ctx.filter==='string')ctx.filter=`contrast(${layer.contrast}%)`;
-    ctx.drawImage(source,(img.width-sw)/2,(img.height-sh)/2,sw,sh,x,y,w,h);
+    ctx.drawImage(source,sx,sy,sw,sh,x,y,w,h);
     ctx.restore();
   }
 }
@@ -324,7 +327,7 @@ function moveOverlays(view,map){
   return layers?{overlays:layers}:{};
 }
 
-function we(e,t,n,r=1280,skipSpot=false){let o=Math.min(1,r/Math.max(n.w,n.h));e.width=Math.max(1,Math.round(n.w*o)),e.height=Math.max(1,Math.round(n.h*o));let s=e.getContext("2d");if(!s)return;const base=n.baseContrast??100,usesFilter=base!==100&&typeof s.filter==="string";if(usesFilter)s.filter=`contrast(${base}%)`;let i=e.width/n.w,a=e.height/n.h,c=0;for(let[l,f]of n.y){let u=0,d=Math.round(c*a),p=Math.round((c+f-l)*a)-d;for(let[g,_]of n.x){let v=Math.round(u*i),h=Math.round((u+_-g)*i)-v;h>0&&p>0&&s.drawImage(t,g,l,_-g,f-l,v,d,h,p),u+=_-g}c+=f-l}if(usesFilter)s.filter="none";else if(base!==100)applyContrastPixels(e,s,base);Yr(e,s,n),en(e,s,n);if(!skipSpot){renderWordSpotlights(e,s,n,n.spots);renderPhotoOverlays(e,s,n);}}var Gr=e=>e==="y"?[0,.35,1,.65]:e==="x"?[.35,0,.65,1]:[.1,.1,.9,.9];function Zr(){let e=wt(null),t=wt(null),n=wt(null),r=wt(null),o=wt(null),s=wt(0),i=wt(null),[a,c]=tt([]),[l,f]=tt([]),[u,d]=tt([]),[p,g]=tt([]),[_,v]=tt("y"),[h,m]=tt(null),[w,C]=tt(null),[k,E]=tt(""),[M,L]=tt(""),[P,T]=tt(!1),[B,S]=tt(null),[x,A]=tt([]),[D,Y]=tt(!0),[H,Q]=tt("circle"),[F,G]=tt(!1),[q,pt]=tt("float"),[X,it]=tt(!1),[rt,z]=tt(!1),[U,lt]=tt(115),[ut,dt]=tt(!1),[spotShape,setSpotShape]=tt("rect"),[spotDim,setSpotDim]=tt(65),[spotGlow,setSpotGlow]=tt(80),[spotColor,setSpotColor]=tt("warm"),[drawer,setDrawer]=tt(false),[frameShape,setFrameShape]=tt("circle"),[frameColor,setFrameColor]=tt("#ecdcbf"),[frameClear,setFrameClear]=tt(false),[Ct,Rt]=tt("image"),[_t,Yt]=tt(null),[bt,Lt]=tt(!1),V=a.at(-1),$=a.length-1,Z=V?.marks?.at(-1),ft=Z&&V&&Z.view.x===V.x&&Z.view.y===V.y;
+function we(e,t,n,r=1280,skipSpot=false){let o=Math.min(1,r/Math.max(n.w,n.h));e.width=Math.max(1,Math.round(n.w*o)),e.height=Math.max(1,Math.round(n.h*o));let s=e.getContext("2d");if(!s)return;const base=n.baseContrast??100,usesFilter=base!==100&&typeof s.filter==="string";if(usesFilter)s.filter=`contrast(${base}%)`;let i=e.width/n.w,a=e.height/n.h,c=0;for(let[l,f]of n.y){let u=0,d=Math.round(c*a),p=Math.round((c+f-l)*a)-d;for(let[g,_]of n.x){let v=Math.round(u*i),h=Math.round((u+_-g)*i)-v;h>0&&p>0&&s.drawImage(t,g,l,_-g,f-l,v,d,h,p),u+=_-g}c+=f-l}if(usesFilter)s.filter="none";else if(base!==100)applyContrastPixels(e,s,base);Yr(e,s,n);if(!skipSpot)renderPhotoOverlays(e,s,n);en(e,s,n);if(!skipSpot)renderWordSpotlights(e,s,n,n.spots);}var Gr=e=>e==="y"?[0,.35,1,.65]:e==="x"?[.35,0,.65,1]:[.1,.1,.9,.9];function Zr(){let e=wt(null),t=wt(null),n=wt(null),r=wt(null),o=wt(null),s=wt(0),i=wt(null),[a,c]=tt([]),[l,f]=tt([]),[u,d]=tt([]),[p,g]=tt([]),[_,v]=tt("y"),[h,m]=tt(null),[w,C]=tt(null),[k,E]=tt(""),[M,L]=tt(""),[P,T]=tt(!1),[B,S]=tt(null),[x,A]=tt([]),[D,Y]=tt(!0),[H,Q]=tt("circle"),[F,G]=tt(!1),[q,pt]=tt("float"),[X,it]=tt(!1),[rt,z]=tt(!1),[U,lt]=tt(115),[ut,dt]=tt(!1),[spotShape,setSpotShape]=tt("rect"),[spotDim,setSpotDim]=tt(65),[spotGlow,setSpotGlow]=tt(80),[spotColor,setSpotColor]=tt("warm"),[drawer,setDrawer]=tt(false),[frameShape,setFrameShape]=tt("circle"),[frameColor,setFrameColor]=tt("#ecdcbf"),[frameClear,setFrameClear]=tt(false),[Ct,Rt]=tt("image"),[_t,Yt]=tt(null),[bt,Lt]=tt(!1),V=a.at(-1),$=a.length-1,Z=V?.marks?.at(-1),ft=Z&&V&&Z.view.x===V.x&&Z.view.y===V.y;
 const spotMode=_==="spot", pointMode=_==="mark"||spotMode, activeShape=spotMode?spotShape:H;
 const frameMode=_==="fit";
 const overlayMode=_==='overlay', overlayInput=wt(null), overlayId=wt(0), overlayDrag=wt(null), overlayHistory=wt(null), overlayLoad=wt(0);
@@ -439,13 +442,17 @@ const overlayControls=()=>y('section',{className:'cut-overlay-options','aria-lab
     selectedOverlay&&y(ot,{children:[
       y('div',{className:'cut-actions',role:'group','aria-label':'شكل الصورة المضافة',children:overlayShapes.map(([shape,label])=>y(W,{selected:selectedOverlay.shape===shape,'aria-pressed':selectedOverlay.shape===shape,disabled:loadingOverlays,onClick:()=>editLayer(selectedOverlay.id,{shape}),children:label},shape))}),
       overlayRange('كونتراست الصورة المضافة',selectedOverlay.contrast,25,200,value=>editLayer(selectedOverlay.id,{contrast:value},`contrast${selectedOverlay.id}`),`contrast${selectedOverlay.id}`),
-      overlayRange('حجم الصورة المضافة',Math.round(selectedOverlay.size/Math.min(V.w,V.h)*100),8,Math.max(100,Math.ceil(selectedOverlay.size/Math.min(V.w,V.h)*100)),value=>editLayer(selectedOverlay.id,{size:Math.min(V.w,V.h)*value/100},`size${selectedOverlay.id}`),`size${selectedOverlay.id}`),
+      overlayRange('حجم الصورة المضافة',Math.round(selectedOverlay.size/Math.min(V.w,V.h)*100),8,300,value=>editLayer(selectedOverlay.id,{size:Math.min(V.w,V.h)*value/100},`size${selectedOverlay.id}`),`size${selectedOverlay.id}`),
+      overlayRange('تكبير القص',Math.round((selectedOverlay.cropZoom||1)*100),100,300,value=>editLayer(selectedOverlay.id,{cropZoom:value/100},`cropZoom${selectedOverlay.id}`),`cropZoom${selectedOverlay.id}`),
+      overlayRange('تحريك القص أفقيًا',Math.round((selectedOverlay.cropX??.5)*100),0,100,value=>editLayer(selectedOverlay.id,{cropX:value/100},`cropX${selectedOverlay.id}`),`cropX${selectedOverlay.id}`),
+      overlayRange('تحريك القص رأسيًا',Math.round((selectedOverlay.cropY??.5)*100),0,100,value=>editLayer(selectedOverlay.id,{cropY:value/100},`cropY${selectedOverlay.id}`),`cropY${selectedOverlay.id}`),
+      y(W,{variant:'ghost',disabled:loadingOverlays,onClick:()=>editLayer(selectedOverlay.id,{cropZoom:1,cropX:.5,cropY:.5}),children:'إعادة ضبط القص'}),
       y('div',{className:'cut-actions cut-overlay-order',children:[
         y(W,{variant:'ghost',disabled:loadingOverlays||selectedOverlay===layers.at(-1),onClick:()=>reorderOverlay(1),children:'قدّم طبقة'}),
         y(W,{variant:'ghost',disabled:loadingOverlays||selectedOverlay===layers[0],onClick:()=>reorderOverlay(-1),children:'أخّر طبقة'}),
         y(W,{variant:'ghost',disabled:loadingOverlays,onClick:()=>editOverlayView(view=>({...view,overlays:layers.filter(layer=>layer!==selectedOverlay)})),children:'احذف الصورة'})
       ]}),
-      y('p',{className:'cut-hint',children:'اضغط على أي صورة عشان تختارها، واسحبها عشان تحرّكها.'})
+      y('p',{className:'cut-hint',children:'اسحب الصورة لتحريكها، كبّر الحجم حتى 300٪، واستخدم منزلقات القص لتكبير الصورة داخل إطارها وتحريك الجزء الظاهر.'})
     ]})
   ]})
 ]});
